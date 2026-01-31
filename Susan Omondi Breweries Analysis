@@ -1,0 +1,239 @@
+
+---SECTION A---
+---PROFIT ANALYSIS---
+
+---QUESTION 1---
+---Within the space of the last three years, what was the profit worth of the breweries, inclusive of the anglophone and the francophone territories---
+
+ALTER TABLE breweries
+ADD COLUMN language_group
+VARCHAR(50);
+
+UPDATE breweries
+SET language_group = 'Francophone'
+WHERE countries IN ('Benin', 'Togo', 'Senegal');
+
+UPDATE breweries
+SET language_group = 'Anglophone'
+WHERE countries IN ('Ghana', 'Nigeria');
+
+SELECT * FROM breweries
+
+SELECT brands, language_group, years, SUM(profit) AS profit
+FROM breweries
+GROUP BY language_group, years, brands
+ORDER BY profit;
+
+---QUESTION 2---
+---Compare the total profit between these two territories for the territory manager, Mr. Stone, made a strategic decision that will aid profit maximization in 2020---
+
+SELECT language_group, SUM(profit) AS profit
+FROM breweries
+GROUP BY language_group
+ORDER BY profit;
+
+---QUESTION 3---
+---Country that generated the highest profit in 2019--
+
+SELECT countries, SUM (profit) AS highest_profit
+FROM breweries
+WHERE years = '2019'
+GROUP BY years, countries
+ORDER BY highest_profit DESC
+LIMIT 1
+
+---QUESTION 4---
+---Help him find the year with the highest profit---
+
+SELECT years, SUM(profit) AS highest_profit
+FROM breweries
+GROUP BY years
+ORDER BY highest_profit DESC
+LIMIT 1
+
+---QUESTION 5---
+---Which month in the three years was the least profit generated---
+
+SELECT months, SUM(profit) AS least_profit
+FROM breweries
+GROUP BY months
+ORDER BY least_profit ASC
+LIMIT 1
+
+---QUESTION 6---
+---What was the minimum profit in the month of December 2018---
+
+SELECT months, years, MIN(profit) AS minimum_profit
+FROM breweries
+WHERE years = '2018' AND months = 'December'
+GROUP BY years, months
+ORDER BY minimum_profit
+
+---b) Approach 2---
+SELECT months, years, SUM(profit) AS minimum_profit, brands
+FROM breweries
+WHERE years = '2018' AND months = 'December'
+GROUP BY years, months, brands
+ORDER BY minimum_profit ASC
+LIMIT 1
+
+---QUESTION 7---
+---Compare the profit in percentage for each of the months in 2019---
+
+SELECT months, SUM(profit) AS profit, ROUND((SUM(profit) * 100.0 / SUM(SUM(profit)) OVER ()), 0) AS profit_percentage 
+FROM breweries
+WHERE years = '2019'
+GROUP BY months
+Order BY profit
+
+---QUESTION 8---
+---Which particular brand generated the highest profit in Senegal---
+
+SELECT brands, countries, SUM(profit) AS highest_profit
+FROM breweries
+WHERE countries = 'Senegal'
+GROUP BY brands, countries 
+ORDER BY highest_profit DESC
+LIMIT 1
+
+---SECTION B---
+---BRAND ANALYSIS---
+
+---QUESTION 1---
+---Within the last two years, the brand manager wants to know the top three brands consumed in the francophone countries---
+
+SELECT years, brands, language_group, SUM(profit) AS total_profit
+FROM breweries
+WHERE language_group = 'Francophone' AND years IN (2018,2019)
+GROUP BY years, brands, language_group
+ORDER BY total_profit DESC
+LIMIT 3
+
+---QUESTION 2---
+---Find out the top two choice of consumer brands in Ghana---
+
+SELECT brands, countries, SUM (profit) AS consumer_profit
+FROM breweries
+WHERE countries = 'Ghana'
+GROUP BY brands, countries
+ORDER BY consumer_profit DESC
+LIMIT 2
+
+---QUESTION 3---
+---Find out the details of beers consumed in the past three years in the most oil reached country in West Africa---
+
+SELECT brands, years, countries, SUM(quantity) AS total_quantity, SUM(profit) AS total_profit
+FROM breweries
+WHERE brands IN ('hero', 'trophy', 'budweiser', 'castle lite', 'eagle lager') AND countries = 'Nigeria' 
+GROUP BY brands, countries, years
+ORDER BY total_quantity 
+
+---QUESTION 4---
+---Favorites malt brand in Anglophone region between 2018 and 2019---
+
+SELECT brands, years, SUM(profit) AS total_profit
+FROM breweries
+WHERE brands IN ('beta malt', 'grand malt') AND years IN (2018,2019)
+GROUP BY brands, years
+ORDER BY total_profit
+
+---QUESTION 5---
+--- Which brands sold the highest in 2019 in Nigeria---
+
+SELECT brands, SUM (profit) AS highest_total_profit, years
+FROM breweries
+WHERE countries = 'Nigeria' AND years = '2019'
+GROUP BY brands, years
+ORDER BY highest_total_profit DESC
+
+ ---QUESTION 6---
+ ---Favorites brand in South_South region in Nigeria---
+ 
+ SELECT brands, SUM(profit) AS highest_brand_profit, region, countries
+ FROM breweries
+ WHERE region  = 'southsouth' AND countries = 'Nigeria'
+ GROUP BY brands, region, countries
+ ORDER BY highest_brand_profit DESC
+ LIMIT 1;
+
+ ---QUESTION 7---
+ ---Beers consumption in Nigeria--
+ 
+ SELECT brands, countries, SUM(quantity) AS quantity_consumed
+ FROM breweries
+ WHERE brands IN ('hero', 'trophy', 'budweiser', 'castle lite', 'eagle lager') AND countries = 'Nigeria'
+ GROUP BY brands, countries
+ ORDER BY quantity_consumed
+
+---QUESTION 8---
+---Level of consumption of Budweiser in the regions in Nigeria---
+ 
+SELECT brands, countries, region, SUM(quantity) AS level_of_consumption
+FROM breweries
+WHERE brands = 'budweiser' AND countries = 'Nigeria'
+GROUP BY brands, countries, region
+ORDER BY level_of_consumption 
+
+---QUESTION 9---
+---Level of consumption of Budweiser in the regions in Nigeria in 2019 (Decision on Promo)---
+
+SELECT region, SUM(quantity) AS level_of_consumption_2019
+FROM breweries
+WHERE brands = 'budweiser' AND countries = 'Nigeria' AND  years = '2019'
+GROUP BY region
+ORDER BY level_of_consumption_2019
+
+
+---SECTION C---
+---COUNTRIES ANALYSIS---
+
+---QUESTION 1---
+---Country with the highest consumption of beer---
+
+SELECT countries, SUM(quantity) AS quantity_consumed
+FROM breweries
+WHERE brands IN ('hero', 'trophy', 'budweiser', 'castle lite', 'eagle lager')
+GROUP BY countries
+ORDER BY  quantity_consumed DESC
+LIMIT 1
+
+---QUESTION 2---
+---Highest sales personnel of Budweiser in Senegal---
+
+SELECT sales_rep, brands, SUM(profit) AS highest_sales_profit
+FROM breweries
+WHERE brands = 'budweiser'
+GROUP BY sales_rep, brands
+ORDER BY highest_sales_profit DESC
+LIMIT 1
+
+---QUESTION 3---
+---Country with the highest profit of the fourth quarter in 2019---
+
+ALTER TABLE breweries
+ADD COLUMN quarter
+VARCHAR(50);
+
+UPDATE breweries
+SET quarter = '4'
+WHERE months IN ('October', 'November', 'December');
+
+UPDATE breweries
+SET quarter = '3'
+WHERE months IN ('July', 'August', 'September');
+
+UPDATE breweries
+SET quarter = '2'
+WHERE months IN ('April', 'May', 'June');
+
+UPDATE breweries
+SET quarter = '1'
+WHERE months IN ('January', 'February', 'March');
+
+
+SELECT countries, quarter, SUM(profit) AS highest_profit
+FROM breweries
+WHERE quarter = '4' AND years = '2019'
+GROUP BY countries, quarter
+ORDER BY highest_profit DESC
+LIMIT 1
