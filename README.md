@@ -16,7 +16,7 @@ This project focuses on analyzing brewery sales data using SQL to uncover busine
 - Sales performance varied significantly by country and year
 - Some regions showed strong growth potential
 
-#Use case
+# Use case
 - Improve product and brand strategy
 - Optimize regional distribution
 - Track sales trends over time
